@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/binary"
 	"slices"
 	"strings"
 )
@@ -93,4 +95,87 @@ func ResolveViewerCatchupTone(viewerArg, defaultStyle string) (resolvedName, gui
 		return preset.Name, preset.Guidance, trimmed != ""
 	}
 	return "default", "", trimmed != ""
+}
+
+// AvailableCatchupModes returns the comma-separated list of valid !catchup tone modes.
+func AvailableCatchupModes() string {
+	styles := BuiltinStyles()
+	names := make([]string, 0, len(styles)+1)
+	for _, s := range styles {
+		names = append(names, s.Name)
+	}
+	names = append(names, "random")
+	return strings.Join(names, ", ")
+}
+
+func isUnresolvedTemplateToken(s string) bool {
+	t := strings.TrimSpace(s)
+	return len(t) >= 3 && strings.HasPrefix(t, "%") && strings.HasSuffix(t, "%") && !strings.ContainsAny(t, " \t\r\n")
+}
+
+func pickNextStyleFromPool(pool []StylePreset, lastTone string, callCount int) StylePreset {
+	if len(pool) == 1 {
+		return pool[0]
+	}
+	candidates := make([]StylePreset, 0, len(pool))
+	for _, p := range pool {
+		if !strings.EqualFold(p.Name, lastTone) {
+			candidates = append(candidates, p)
+		}
+	}
+	if len(candidates) == 0 {
+		candidates = pool
+	}
+	var buf [8]byte
+	if _, err := rand.Read(buf[:]); err == nil {
+		idx := binary.LittleEndian.Uint64(buf[:]) % uint64(len(candidates))
+		return candidates[idx]
+	}
+	if callCount < 0 {
+		callCount = 0
+	}
+	return candidates[callCount%len(candidates)]
+}
+
+// ResolveCatchupToneWithPool resolves a single tone preset, "random", or a comma-separated
+// allowlisted pool (avoiding immediate repeats of lastTone). Unresolved template tokens like
+// "%rawInput%" safely use defaultStyle with validMode=true.
+func ResolveCatchupToneWithPool(rawTone, defaultStyle, lastTone string, callCount int) (resolvedName, guidance string, validMode bool) {
+	trimmed := strings.TrimSpace(rawTone)
+	if trimmed == "" || isUnresolvedTemplateToken(trimmed) {
+		name, guide, _ := ResolveViewerCatchupTone("", defaultStyle)
+		return name, guide, true
+	}
+	if strings.EqualFold(trimmed, "random") {
+		picked := pickNextStyleFromPool(BuiltinStyles(), lastTone, callCount)
+		return picked.Name, picked.Guidance, true
+	}
+	if strings.Contains(trimmed, ",") {
+		parts := strings.Split(trimmed, ",")
+		pool := make([]StylePreset, 0, len(parts))
+		seen := make(map[string]struct{}, len(parts))
+		for _, part := range parts {
+			p := strings.TrimSpace(part)
+			if p == "" {
+				continue
+			}
+			preset, ok := findStylePreset(p)
+			if !ok {
+				name, guide, _ := ResolveViewerCatchupTone("", defaultStyle)
+				return name, guide, false
+			}
+			if _, dup := seen[preset.Name]; !dup {
+				seen[preset.Name] = struct{}{}
+				pool = append(pool, preset)
+			}
+		}
+		if len(pool) == 0 {
+			name, guide, _ := ResolveViewerCatchupTone("", defaultStyle)
+			return name, guide, false
+		}
+		picked := pickNextStyleFromPool(pool, lastTone, callCount)
+		return picked.Name, picked.Guidance, true
+	}
+	name, guide, fellBack := ResolveViewerCatchupTone(trimmed, defaultStyle)
+	return name, guide, !fellBack
 }

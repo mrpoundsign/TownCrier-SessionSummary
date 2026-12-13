@@ -114,9 +114,78 @@ func SanitizeChatSafe(s string, maxRunes int) string {
 	out = strings.TrimLeft(out, "/.! ")
 	out = strings.TrimSpace(out)
 	if maxRunes > 0 {
-		out = truncateRunes(out, maxRunes, true)
+		out = truncateAtSentenceOrWord(out, maxRunes)
 	}
 	return out
+}
+
+func truncateAtSentenceOrWord(s string, maxRunes int) string {
+	if maxRunes <= 0 {
+		return s
+	}
+	runes := []rune(s)
+	if len(runes) <= maxRunes {
+		return s
+	}
+	cut := runes[:maxRunes]
+	minCut := maxRunes / 2
+	for i := len(cut) - 1; i >= minCut; i-- {
+		r := cut[i]
+		if r != '.' && r != '!' && r != '?' {
+			continue
+		}
+		if r == '.' && isNonSentencePeriod(cut, i) {
+			continue
+		}
+		endIdx := i
+		for endIdx+1 < len(cut) {
+			next := cut[endIdx+1]
+			if next == '"' || next == '\'' || next == '”' || next == ')' {
+				endIdx++
+				continue
+			}
+			break
+		}
+		if endIdx == len(cut)-1 || unicode.IsSpace(cut[endIdx+1]) {
+			return strings.TrimSpace(string(cut[:endIdx+1]))
+		}
+	}
+	if maxRunes >= 6 {
+		trimmed := truncateRunes(s, maxRunes-3, true)
+		trimmed = strings.TrimRight(trimmed, ",;:—- ")
+		if trimmed != "" {
+			return trimmed + "..."
+		}
+	}
+	return truncateRunes(s, maxRunes, true)
+}
+
+func isNonSentencePeriod(runes []rune, dotIdx int) bool {
+	if dotIdx <= 0 {
+		return true
+	}
+	// Decimal or version number like "3.5" or "v1.0".
+	if unicode.IsDigit(runes[dotIdx-1]) && dotIdx+1 < len(runes) && unicode.IsDigit(runes[dotIdx+1]) {
+		return true
+	}
+	start := dotIdx - 1
+	for start > 0 && unicode.IsLetter(runes[start-1]) {
+		start--
+	}
+	if start == dotIdx {
+		return false
+	}
+	word := strings.ToLower(string(runes[start:dotIdx]))
+	if len(word) == 1 {
+		// Single-letter initials (e.g. "J. K.") unless preceded by something longer? Keep simple: skip single-letter initials.
+		return true
+	}
+	switch word {
+	case "mr", "mrs", "ms", "dr", "st", "vs", "etc", "prof", "sr", "jr":
+		return true
+	default:
+		return false
+	}
 }
 
 // SanitizeMarkdownOutput preserves valid Markdown newlines while stripping control/bidi chars,
