@@ -274,7 +274,7 @@ func (p *sessionSummaryPlugin) Manifest() *pluginv1.Manifest {
 				Id:          "summarize_window",
 				Name:        "Summarize Recent Window",
 				Category:    "Session Summary",
-				Description: "Summarizes the current buffered 5-minute window (or recent event log) at low GPU priority and stores it for !catchup and recaps.",
+				Description: "Summarizes the current buffered window (or recent event log) and stores it for !catchup/recaps. Sets %window_headline%, %window_summary%, %window_vibe%, %window_clip_score%, %window_notable%, %window_idle%, %window_count%, %running_summary%, %session_id%, %streamer_name%.",
 				ParamsSchema: []*pluginv1.SettingField{
 					{
 						Key:          "window_minutes",
@@ -304,7 +304,7 @@ func (p *sessionSummaryPlugin) Manifest() *pluginv1.Manifest {
 				Id:          "catchup",
 				Name:        "Generate !catchup TL;DR",
 				Category:    "Session Summary",
-				Description: "Generates a chat/TTS-safe TL;DR (%catchup% <=470 chars, %catchup_long% full untruncated, %valid_mode% bool, %available_modes% list) for full stream or recent ~15-20 min.",
+				Description: "Generates a chat/TTS-safe TL;DR for full stream or recent ~15-20 min. Sets %catchup% (<=470 chars), %catchup_long% (untruncated), %catchup_tone%, %catchup_scope%, %valid_mode%, %available_modes%, %window_count%, %session_id%, %streamer_name%.",
 				ParamsSchema: []*pluginv1.SettingField{
 					{
 						Key:          "scope",
@@ -364,7 +364,7 @@ func (p *sessionSummaryPlugin) Manifest() *pluginv1.Manifest {
 				Id:          "generate_recap",
 				Name:        "Generate Stream Recap & Chapters",
 				Category:    "Session Summary",
-				Description: "Generates Stream Notes, Chapters, and/or Chat Highlights (%recap%, %chapters%, %highlights%, %export_path%).",
+				Description: "Generates Stream Notes, Chapters, and/or Chat Highlights. Sets %recap%, %chapters%, %highlights%, %markdown%, %export_path%, %end_stream_path%, %style%, %window_count%, %session_id%, %streamer_name%.",
 				ParamsSchema: []*pluginv1.SettingField{
 					{
 						Key:          "mode",
