@@ -626,3 +626,27 @@ func TestViewerNicknamesPlatformQualifiedAndBareAliases(t *testing.T) {
 		t.Fatalf("expected conflicting cross-platform nicknames preserved, got:\n%s", userMsg)
 	}
 }
+
+func TestResolveRawCatchupToneArg_IgnoresImplicitRawInput(t *testing.T) {
+	strArg := func(s string) *pluginv1.ActionValue {
+		return &pluginv1.ActionValue{Kind: &pluginv1.ActionValue_StringVal{StringVal: s}}
+	}
+
+	// Empty tone ("(Use Plugin Default)") must ignore leftover rawInput such as Bot Test Run's "test".
+	argsEmpty := &pluginv1.ActionArgs{Args: map[string]*pluginv1.ActionValue{"rawInput": strArg("test")}}
+	if got := resolveRawCatchupToneArg(argsEmpty); got != "" {
+		t.Fatalf("expected empty tone with rawInput=test -> %q, got %q", "", got)
+	}
+
+	// Unresolved template token in tone must also return "" rather than treating literal %rawInput% as a tone.
+	argsToken := &pluginv1.ActionArgs{Args: map[string]*pluginv1.ActionValue{"tone": strArg("%rawInput%"), "rawInput": strArg("test")}}
+	if got := resolveRawCatchupToneArg(argsToken); got != "" {
+		t.Fatalf("expected unresolved %%rawInput%% -> %q, got %q", "", got)
+	}
+
+	// Explicit tone preset is preserved.
+	argsExplicit := &pluginv1.ActionArgs{Args: map[string]*pluginv1.ActionValue{"tone": strArg("noir"), "rawInput": strArg("test")}}
+	if got := resolveRawCatchupToneArg(argsExplicit); got != "noir" {
+		t.Fatalf("expected explicit tone=noir -> noir, got %q", got)
+	}
+}

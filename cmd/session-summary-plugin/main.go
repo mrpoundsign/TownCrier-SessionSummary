@@ -2777,12 +2777,8 @@ func parseBoolArg(args *pluginv1.ActionArgs, key string, fallback bool) bool {
 
 func resolveRawCatchupToneArg(args *pluginv1.ActionArgs) string {
 	toneArg := strings.TrimSpace(pluginsdk.GetArgString(args, "tone", ""))
-	rawIn := strings.TrimSpace(pluginsdk.GetArgString(args, "rawInput", ""))
 	if toneArg != "" && !isUnresolvedTemplateToken(toneArg) {
 		return toneArg
-	}
-	if rawIn != "" && !isUnresolvedTemplateToken(rawIn) {
-		return rawIn
 	}
 	return ""
 }
