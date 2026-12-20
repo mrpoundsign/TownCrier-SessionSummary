@@ -12,8 +12,8 @@ github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
 github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
-github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261212063235-47f98fde1889 h1:XtZRXDafZtGP4X3/v6SiiyxTodwOYC/CwQXbQg0XDSY=
-github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261212063235-47f98fde1889/go.mod h1:9P6pPZDmzWzwcj8/1ybtkvCkKs4gNBHmmOkIJKLcQx8=
+github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261214000229-56abaf15fe3f h1:e64kdj0/m+3XRA+IK4FNxFYB6IROkZz7BsrtX/2BE2Q=
+github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261214000229-56abaf15fe3f/go.mod h1:Uowu+tpcIGf0CzMRK1Hr74C6YxPY4Oi5H4YmU/Pp2eE=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=

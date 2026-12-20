@@ -70,7 +70,7 @@ func run(args []string) error {
 	fs.BoolVar(&opts.listStyles, "list-styles", false, "List built-in tone/style presets and exit")
 	fs.BoolVar(&opts.redteam, "redteam", false, "Run synthetic prompt-injection red-team suite against Ollama and exit")
 	fs.StringVar(&opts.fromJSON, "from-json", "", "Re-synthesize an existing JSON report in a new -style / -catchup-tone without re-running windows")
-	fs.StringVar(&opts.ollamaURL, "ollama", "http://192.168.86.125:11434", "Ollama base URL")
+	fs.StringVar(&opts.ollamaURL, "ollama", "http://127.0.0.1:11434", "Ollama base URL")
 	fs.StringVar(&opts.model, "model", "gemma4:12b", "Ollama model name")
 	fs.DurationVar(&opts.window, "window", 5*time.Minute, "Rolling summary bucket duration")
 	fs.IntVar(&opts.contextWindows, "context-windows", 4, "Number of prior non-empty window summaries passed as rolling context")

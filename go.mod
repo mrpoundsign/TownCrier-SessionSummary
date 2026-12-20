@@ -3,7 +3,7 @@ module github.com/mrpoundsign/TownCrier-SessionSummary
 go 1.27.1
 
 require (
-	github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261212063235-47f98fde1889
+	github.com/mrpoundsign/TownCrier v0.5.0-beta1.0.20261214000229-56abaf15fe3f
 	modernc.org/sqlite v1.60.1
 )
 

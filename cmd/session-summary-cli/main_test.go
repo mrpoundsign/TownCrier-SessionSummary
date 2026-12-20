@@ -326,7 +326,7 @@ func TestRenderMarkdown(t *testing.T) {
 			Channels:  []string{"mrpoundsign"},
 		},
 		Model:          "gemma4:12b",
-		OllamaURL:      "http://192.168.86.125:11434",
+		OllamaURL:      "http://192.168.1.50:11434",
 		WindowDuration: "5m0s",
 		NumCtx:         4096,
 		Stats: SessionStats{
@@ -365,7 +365,7 @@ func TestRenderMarkdown(t *testing.T) {
 	if !strings.Contains(md, "# Session #35 LLM Experiment (gemma4:12b)") {
 		t.Fatalf("missing header in markdown:\n%s", md)
 	}
-	if strings.Contains(md, "192.168.86.125") {
+	if strings.Contains(md, "192.168.1.50") {
 		t.Fatalf("expected Ollama URL/IP to be omitted from markdown:\n%s", md)
 	}
 	if !strings.Contains(md, `Mic check \| pipe test`) {
